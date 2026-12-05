@@ -4,12 +4,12 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const T=THREE,CDN=id=>`https://cdn.3dassets.dev/assets/${id}/v1/model.glb`;
 
 export const KIT={
-oakYoung:38722,oakMature:38720,oakAncient:38719,pineTall:38716,pineWide:38718,pineWind:38721,birchYoung:38725,birchMature:38726,birchLean:38724,
-stumpOak:38733,stumpMossy:38736,roots:38734,
-bushRound:38735,bushFlat:38738,bushFlower:38739,bushBerry:38740,bushTall:38737,saplings:38741,
-grassShort:38743,grassTall:38745,grassPatch:38746,fernClump:38747,fernSingle:38748,flowerRed:38749,flowerYellow:38751,flowerWhite:38750,mushrooms:38752,moss:38753,pebbles:38754,
-boulderS:38755,boulderM:38756,boulderL:38757,boulderMoss:38758,slabUp:38760,slabFlat:38759,rockPile:38761,cliff:38762};
-const NOCAST=new Set(['grassShort','grassTall','grassPatch','fernClump','fernSingle','flowerRed','flowerYellow','flowerWhite','mushrooms','moss','pebbles','slabFlat']);
+oakYoung:38722,oakMature:38720,oakAncient:38719,pineTall:38716,pineWide:38718,birchYoung:38725,birchMature:38726,
+stumpOak:38733,
+bushRound:38735,bushFlat:38738,bushFlower:38739,
+grassShort:38743,grassTall:38745,fernClump:38747,fernSingle:38748,flowerRed:38749,flowerYellow:38751,flowerWhite:38750,mushrooms:38752,pebbles:38754,
+boulderS:38755,boulderM:38756,boulderL:38757,boulderMoss:38758,slabUp:38760,rockPile:38761,cliff:38762};
+const NOCAST=new Set(['bushRound','bushFlat','bushFlower','boulderS','grassShort','grassTall','grassPatch','fernClump','fernSingle','flowerRed','flowerYellow','flowerWhite','mushrooms','moss','pebbles','slabFlat']);
 
 // Extrai as malhas de cada GLB mantendo a matriz de cada nó (necessário para modelos quantizados).
 function prep(root){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),parts=[];let tris=0;
@@ -48,7 +48,7 @@ near(60,10,(x,z)=>put(pick(['bushRound','bushRound','bushFlat','bushFlower','bus
 near(8,10,(x,z)=>put('saplings',x,z,R(1,1.4)));
 near(40,9,(x,z)=>put(pick(['fernClump','fernSingle']),x,z,R(1,1.7)));
 near(10,8,(x,z)=>put('mushrooms',x,z,R(1.2,2)));near(8,9,(x,z)=>put('moss',x,z,R(1.2,2)));near(5,9,(x,z)=>put('roots',x,z,R(1,1.4)));
-for(let i=0,k=0;i<2500&&k<280;i++){const x=R(-45,45),z=R(-50,30);if(!loose(x,z))continue;k++;const q=rnd();put(q<.6?'grassShort':q<.85?'grassTall':'grassPatch',x,z,R(1.2,2.2),0)}
+for(let i=0,k=0;i<2500&&k<280;i++){const x=R(-45,45),z=R(-50,30);if(!loose(x,z))continue;k++;const q=rnd();put(q<.65?'grassShort':'grassTall',x,z,R(1.2,2.2),0)}
 for(let p=0,k=0;p<200&&k<14;p++){const x=R(-40,40),z=R(-48,28);if(!loose(x,z)||Math.abs(z+16)<9)continue;k++;
 for(let j=0;j<6;j++){const[fx,fz]=[x+R(-2.5,2.5),z+R(-2.5,2.5)];if(loose(fx,fz))put(pick(['flowerRed','flowerYellow','flowerWhite']),fx,fz,R(1.3,2),0)}}
 for(let z=-48;z<28;z+=3){if(Math.abs(z+16)<5)continue;put('pebbles',(rnd()<.5?-1:1)*R(2.9,3.6),z+R(-1,1),R(1.1,1.8),0)}
