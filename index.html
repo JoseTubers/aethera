@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Aethera Dungeon</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0a14;touch-action:none;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff}
+#st{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:42vw;max-width:220px;font-size:13px;font-weight:700}
+.bar{height:12px;background:rgba(0,0,0,.55);border-radius:6px;overflow:hidden;margin-top:4px;border:1px solid rgba(255,255,255,.3)}
+.bar i{display:block;height:100%;width:100%;transition:width .15s}
+#hp i{background:linear-gradient(#ff7a8a,#d9304f)}#xp i{background:linear-gradient(#8ad0ff,#3a7be0)}#xp{height:7px}
+#bb{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);width:34vw;max-width:260px;text-align:center;font-size:12px;font-weight:700;display:none}
+#bb i{background:linear-gradient(#c97bff,#6a2bb8)}
+#joy{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:56px;height:56px;left:37px;top:37px;border-radius:50%;background:rgba(255,255,255,.55)}
+.btn{position:absolute;border-radius:50%;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;border:2px solid rgba(255,255,255,.6)}
+#atk{right:calc(26px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));width:92px;height:92px;background:rgba(220,60,90,.7);font-size:16px}
+#dodge{right:calc(130px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));width:64px;height:64px;background:rgba(60,140,230,.7);font-size:13px}
+#toast{position:absolute;top:28%;width:100%;text-align:center;font-size:22px;font-weight:800;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .4s}
+#msg{position:fixed;inset:0;background:rgba(8,6,16,.82);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px}
+#msg h1{margin:0;font-size:28px}#msg p{margin:0;opacity:.85;font-size:14px;max-width:320px;line-height:1.4}
+#msg button{font-size:18px;font-weight:800;padding:12px 28px;border-radius:24px;border:0;background:#ff5a7a;color:#fff}
+.dt{position:fixed;pointer-events:none;color:#ffe27a;font-weight:800;font-size:18px;text-shadow:0 1px 3px #000;animation:fl .8s forwards;transform:translate(-50%,-50%)}
+.dt.r{color:#ff6b6b}
+@keyframes fl{to{transform:translate(-50%,-150%);opacity:0}}
+#dbg{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));font:11px monospace;color:#fff;opacity:.75;pointer-events:none;text-shadow:0 1px 2px #000}
+</style></head><body>
+<div id="dbg"></div>
+<div id="hud">
+<div id="st"><div id="lv">Nv 1</div><div class="bar" id="hp"><i></i></div><div class="bar" id="xp"><i style="width:0"></i></div></div>
+<div id="bb"><div>Cavaleiro Rubro</div><div class="bar" id="bh"><i></i></div></div>
+<div id="toast"></div>
+<div id="joy"><div id="knob"></div></div>
+<div class="btn" id="dodge">ESQ</div><div class="btn" id="atk">ATQ</div>
+</div>
+<div id="msg"><h1 id="mt">Aethera Dungeon</h1><p id="mp">Joystick: mover. ATQ: atacar. ESQ: esquivar (invulnerável por instantes). Arraste a tela para girar a câmera. Explore as Planícies Reais, derrote os monstros para despertar o portal e entre na masmorra.</p><button id="go" disabled>Carregando modelos...</button></div>
+<script>
+(function(){var log=[],box;function show(m){log.push(m);if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.88);color:#ffb4b4;font:12px monospace;padding:8px;border-radius:6px;white-space:pre-wrap;word-break:break-word';document.body.appendChild(box)}box.textContent=log.slice(-4).join('\n')}
+window.addEventListener('error',function(e){var t=e.target&&(e.target.src||e.target.href);show('ERRO: '+(t&&t!==location.href?'falha ao carregar '+t:(e.message||'desconhecido')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':'')))},true);
+window.addEventListener('unhandledrejection',function(e){show('ERRO: '+(e.reason&&e.reason.message||e.reason))});
+setTimeout(function(){if(!window.__boot)show('game.js nao iniciou em 8s. Confira os nomes exatos dos arquivos (game.js, assets.js) e se o navegador alcanca cdn.jsdelivr.net. Navegador: '+navigator.userAgent.slice(-60))},8000)})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="game.js"></script>
+</body></html>
