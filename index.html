@@ -33,7 +33,7 @@ canvas{display:block;width:100%;height:100%}
 <div id="joy"><div id="knob"></div></div>
 <div class="btn" id="dodge">ESQ</div><div class="btn" id="atk">ATQ</div>
 </div>
-<div id="msg"><h1 id="mt">Aethera Dungeon</h1><p id="mp">Joystick: mover. ATQ: atacar. ESQ: esquivar (invulnerável por instantes). Arraste a tela para girar a câmera. Explore as Planícies Reais, derrote os monstros para despertar o portal e entre na masmorra.</p><button id="go" disabled>Carregando modelos...</button></div>
+<div id="msg"><h1 id="mt">Aethera Dungeon</h1><p id="mp">Joystick: mover. ATQ: atacar. ESQ: esquivar (invulnerável por instantes). Use dois dedos para aproximar ou afastar a câmera. Explore as Planícies Reais, derrote os monstros para despertar o portal e entre na masmorra.</p><button id="go" disabled>Carregando modelos...</button></div>
 <script>
 (function(){var log=[],box;function show(m){log.push(m);if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.88);color:#ffb4b4;font:12px monospace;padding:8px;border-radius:6px;white-space:pre-wrap;word-break:break-word';document.body.appendChild(box)}box.textContent=log.slice(-4).join('\n')}
 window.addEventListener('error',function(e){var t=e.target&&(e.target.src||e.target.href);show('ERRO: '+(t&&t!==location.href?'falha ao carregar '+t:(e.message||'desconhecido')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':'')))},true);
