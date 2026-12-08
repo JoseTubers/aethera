@@ -61,22 +61,31 @@ attach(n,obj){const b=this.bone(n);if(b){b.add(obj);return true}return false}
 dispose(){this.root.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.dispose())})}}
 
 // Normaliza o GLB: escala para a altura configurada, pés no chão (y=0) e centrado em x/z.
-function prep(gltf,cfg){const root=gltf.scene;root.updateMatrixWorld(true);
+// Quantas trilhas de animação encontram um osso/nó com o mesmo nome no corpo (detecta esqueleto incompatível).
+export function trackCompat(root,clips){const names=new Set();root.traverse(o=>names.add(o.name));let tot=0,ok=0;const miss=new Set();
+for(const c of clips)for(const t of c.tracks){tot++;const n=t.name.split('.')[0];if(names.has(n))ok++;else miss.add(n)}
+return{tracks:tot,found:ok,missingBones:[...miss].slice(0,20)}}
+function prep(gltf,cfg,clips=gltf.animations){const root=gltf.scene;root.updateMatrixWorld(true);
 const box=new T.Box3().setFromObject(root),size=box.getSize(new T.Vector3()),ctr=box.getCenter(new T.Vector3()),k=(cfg.height||2)/(size.y||1);
-const st={height:+size.y.toFixed(2),scale:+k.toFixed(3),meshes:0,skinned:0,tris:0,clips:gltf.animations.map(a=>a.name)};
-root.traverse(o=>{if(o.isMesh){st.meshes++;if(o.isSkinnedMesh)st.skinned++;st.tris+=Math.round((o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3)}});
-return{root,clips:gltf.animations,k,off:new T.Vector3(-ctr.x*k,-box.min.y*k,-ctr.z*k),stats:st}}
+const bones=new Set(),st={height:+size.y.toFixed(2),scale:+k.toFixed(3),meshes:0,skinned:0,tris:0,clips:clips.map(a=>a.name+' ('+a.duration.toFixed(2)+'s)'),bones:[]};
+root.traverse(o=>{if(o.isMesh){st.meshes++;if(o.isSkinnedMesh){st.skinned++;o.skeleton.bones.forEach(b=>bones.add(b.name))}st.tris+=Math.round((o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3)}});
+st.bones=[...bones];st.compat=trackCompat(root,clips);
+return{root,clips,k,off:new T.Vector3(-ctr.x*k,-box.min.y*k,-ctr.z*k),stats:st}}
 
 const TPL={},STATUS={};
 export async function loadRigModels(){const loader=new GLTFLoader();
-await Promise.all(Object.keys(MODELS).filter(k=>MODELS[k].url).map(async k=>{try{
-const gltf=await Promise.race([loader.loadAsync(MODELS[k].url),new Promise((_,r)=>setTimeout(()=>r(new Error('tempo esgotado')),30000))]);
-TPL[k]=prep(gltf,MODELS[k]);STATUS[k]={mode:'glb',...TPL[k].stats}}catch(e){console.warn('Modelo '+k+' falhou:',e);STATUS[k]={mode:'provisional',error:String(e&&e.message||e)}}}));
+const get=u=>Promise.race([loader.loadAsync(u),new Promise((_,r)=>setTimeout(()=>r(new Error('tempo esgotado ao baixar '+u)),30000))]);
+await Promise.all(Object.keys(MODELS).filter(k=>MODELS[k].url).map(async k=>{const cfg=MODELS[k];try{
+const gltf=await get(cfg.url);let clips=gltf.animations;
+if(cfg.animUrl){const g2=await get(cfg.animUrl);clips=g2.animations}   // animações vindas de outro GLB (mesmo esqueleto)
+TPL[k]=prep(gltf,cfg,clips);STATUS[k]={mode:'glb',animFrom:cfg.animUrl||'(no próprio modelo)',...TPL[k].stats}}
+catch(e){console.warn('Modelo '+k+' falhou:',e);STATUS[k]={mode:'provisional',error:String(e&&e.message||e)}}}));
 return STATUS}
+export const getModelStatus=()=>STATUS;
 export function createRig(key){const cfg=MODELS[key];return TPL[key]?new GLBRig(TPL[key],cfg):new ProvRig(cfg)}
 // Texto honesto sobre o que está em uso (mostrado no menu)
 export function modelReport(){const out=[];for(const k of Object.keys(MODELS)){const s=STATUS[k];
 if(!MODELS[k].url)out.push(k+': provisório (nenhum GLB configurado)');
-else if(s&&s.mode==='glb'){const m=matchClips(TPL[k].clips,MODELS[k].clips);out.push(k+': GLB '+s.tris+' tris, '+s.skinned+' malha(s) com esqueleto, clips ['+s.clips.join(', ')+'], sem: ['+ANIM_STATES.filter(x=>!m[x]).join(', ')+']')}
+else if(s&&s.mode==='glb'){const m=matchClips(TPL[k].clips,MODELS[k].clips);const c=s.compat,bad=c.tracks>0&&c.found/c.tracks<.9;out.push(k+': GLB '+s.tris+' tris, '+s.skinned+' malha(s) com esqueleto, '+s.clips.length+' clips, trilhas '+c.found+'/'+c.tracks+(bad?' ESQUELETO INCOMPATIVEL':'')+', sem: ['+ANIM_STATES.filter(x=>!m[x]).join(', ')+']')}
 else out.push(k+': falhou ('+(s&&s.error)+'), usando provisório')}
 return out.join(' | ')}
